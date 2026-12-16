@@ -190,6 +190,15 @@ html[data-fest="noel"] .card:nth-child(2){border-top-color:#1f6b45}
 html[data-fest="noel"] .card:nth-child(3){border-top-color:#c9ad73}
 html[data-fest="noel"] .cta2{border-top:5px solid transparent;border-image:repeating-linear-gradient(90deg,#b3202a 0 18px,#1f6b45 18px 36px,#c9ad73 36px 54px) 1}
 @media (prefers-reduced-motion:reduce){#sky .st,.tl{animation:none}}
+
+#mt{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;text-align:center;padding:28px;overflow:auto;background:radial-gradient(ellipse at 70% 25%,#1c1d22,#0a0b0d 65%);color:#f2efe8}
+#mt.on{display:flex}
+#mt .mi{max-width:520px}
+#mt img{width:84px;height:84px;border-radius:50%;margin:0 auto 26px;display:block;border:1px solid #c9ad73}
+#mt .me{font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:#c9ad73;margin-bottom:14px}
+#mt h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2rem,7vw,3rem);line-height:1.1;margin:0 0 18px}
+#mt p{color:#a9acb3;font-size:1.05rem;line-height:1.6;margin:0 0 30px;white-space:pre-line}
+#mt a{display:inline-block;background:#c9ad73;color:#0a0b0d;font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:16px 26px}
 </style>
 </head>
 <body>
@@ -315,7 +324,7 @@ document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",
 var CAT=[];try{CAT=JSON.parse(document.getElementById("catalog").textContent)}catch(e){}
 var TT="https://www.tiktok.com/@watch_elite_";
 function q(s){return esc(String(s)).replace(/"/g,"&quot;")}
-function isImg(u){return /^data:image\//.test(u||"")}
+function isImg(u){return /^(data:image\/|https:\/\/)/.test(u||"")}
 function pcard(p){var n=+p.qty||0,b=n<=0?'<span class="bd out">Épuisée</span>':n<=3?'<span class="bd">Plus que '+n+'</span>':'<span class="bd">En stock</span>';
 return '<div class="pc'+(n<=0?' sold':'')+'"><div class="pim">'+(isImg(p.img)?'<img loading="lazy" alt="'+q(p.name)+'" src="'+p.img+'">':'<div class="nop">Photo à venir</div>')+b+'</div><div class="pin"><h3>'+esc(p.name)+'</h3><a href="'+TT+'" target="_blank" rel="noopener">Miser en live →</a></div></div>'}
 function renderPub(){document.querySelectorAll(".pg").forEach(function(g){var l=CAT.filter(function(p){return p.cat===g.dataset.cat}).sort(function(a,b){return (a.qty>0?0:1)-(b.qty>0?0:1)});
@@ -337,6 +346,20 @@ var d=document.createElement("div");d.id="gl";d.setAttribute("aria-hidden","true
 function applyTheme(t){var h=document.documentElement,x=TH[t];if(x)h.dataset.fest=t;else delete h.dataset.fest;
 byId("top").textContent=x?x.top:BASE.top;byId("lv").textContent=x?x.lv:BASE.lv;byId("hh").innerHTML=x?x.h:BASE.h;
 fx(t);garland(t==="noel");clearInterval(cdT);byId("cd").hidden=t!=="nye";if(t==="nye"){tick();cdT=setInterval(tick,1000)}}
-renderPub();applyTheme(autoTheme());
+
+var SB_URL="https://jbxqzhawqdcnlkvswkzj.supabase.co",SB_KEY="sb_publishable_dthG2PXNhrPoFdS_BFCFLw_SGnENFZ5";
+function sbGet(p){return fetch(SB_URL+"/rest/v1/"+p,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}}).then(function(r){if(!r.ok)throw new Error("sb");return r.json()})}
+function renderAvis(L){byId("avis").innerHTML=L.slice(0,6).map(function(a){return '<div><div class="st">'+"★★★★★".slice(0,Math.max(1,Math.min(5,+a.rating||5)))+'</div><q>“'+esc(a.body)+'”</q><small>'+esc(a.author)+' · Achat vérifié</small>'+(a.date_label?'<small style="display:block;margin-top:4px;text-transform:none;letter-spacing:.04em">'+esc(a.date_label)+'</small>':"")+'</div>'}).join("")}
+var NOPREV=/[?&]preview/.test(location.search);
+function maint(m){var on=!!(m&&m.on)&&!NOPREV,el=byId("mt");if(on){byId("mth").textContent=m.title||"Site en maintenance";byId("mtp").textContent=m.message||"On revient très vite.";byId("mtl").src=LOGO}
+el.classList.toggle("on",on);document.documentElement.style.overflow=on?"hidden":""}
+function loadRemote(){
+try{maint(JSON.parse(localStorage.getItem("tcm")||"null"))}catch(e){}
+sbGet("settings?key=eq.maintenance&select=value").then(function(r){var m=r[0]&&r[0].value;try{localStorage.setItem("tcm",JSON.stringify(m||null))}catch(e){}maint(m)}).catch(function(){});
+sbGet("watches?select=name,category,stock,photo_path&order=created_at.desc").then(function(r){CAT=r.map(function(w){return{name:w.name,cat:w.category,qty:w.stock,img:w.photo_path?SB_URL+"/storage/v1/object/public/photos/"+encodeURIComponent(w.photo_path):""}});renderPub()}).catch(function(){});
+sbGet("reviews?select=author,body,date_label,rating&order=position.asc").then(function(r){if(r.length)renderAvis(r)}).catch(function(){});
+}
+renderPub();applyTheme(autoTheme());loadRemote();
 window.addEventListener("hashchange",route);route();
-</script></body></html>
+</script><div id="mt" role="alert" aria-live="polite"><div class="mi"><img id="mtl" alt="Logo Watch Elite" width="84" height="84"><div class="me">Maintenance</div><h1 id="mth">Site en maintenance</h1><p id="mtp"></p><a href="https://www.tiktok.com/@watch_elite_" target="_blank" rel="noopener">Aller sur TikTok</a></div></div>
+</body></html>

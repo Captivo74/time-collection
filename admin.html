@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administration · Time Collection</title>
+<style>
+:root{--bg:#0a0b0d;--bg2:#131419;--ln:#2a2c33;--tx:#f2efe8;--mu:#a9acb3;--ac:#c9ad73;--rd:#c0392b;--ok:#2fa564}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}
+.w{max-width:960px;margin:auto;padding:0 16px}
+header{border-bottom:1px solid var(--ln);background:var(--bg2);position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+header b{font-family:Georgia,serif;font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:.95rem}
+header b i{color:var(--ac);font-style:normal}
+.btn{display:inline-block;border:1px solid var(--ac);background:var(--ac);color:#0a0b0d;font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:12px 16px;cursor:pointer;text-decoration:none;border-radius:2px}
+.btn.o{background:transparent;color:var(--ac)}
+.btn.d{background:transparent;border-color:var(--rd);color:#ff8a7a}
+.btn.s{padding:9px 12px;font-size:.66rem}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);padding:11px 12px;border-radius:2px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:0}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:0 0 6px}
+.f{margin-bottom:14px}
+.card{border:1px solid var(--ln);background:var(--bg2);padding:18px;margin:0 0 14px;border-radius:2px}
+.tabs{display:flex;gap:6px;margin:20px 0;border-bottom:1px solid var(--ln);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);font:inherit;padding:12px 14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
+.row{display:grid;grid-template-columns:96px 1fr;gap:16px}
+.th{width:96px;height:120px;background:var(--bg);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:.7rem;text-align:center;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qt{display:flex}.qt input{text-align:center;border-left:0;border-right:0}
+.qt button{width:46px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:1.2rem;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.muted{color:var(--mu);font-size:.88rem}
+.badge{display:inline-block;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding:4px 8px;margin-left:8px;vertical-align:middle}
+.badge.out{background:#6b2020}.badge.in{background:#14392a;color:#7fe0ab}
+.login{max-width:400px;margin:12vh auto;padding:0 16px}
+.login .card{padding:26px}
+.login h1{font-size:1.7rem;margin-bottom:6px}
+.sw{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--ln);background:var(--bg);margin-bottom:16px}
+.sw input{width:22px;height:22px;accent-color:var(--ac);flex:none}
+.sw.on{border-color:var(--rd)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;font-size:.9rem;border-radius:3px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}#toast.err{background:#ffd9d4;color:#7a1a10}
+.hid{display:none!important}
+@media(max-width:560px){.row{grid-template-columns:72px 1fr}.th{width:72px;height:90px}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="vLogin" class="login hid">
+  <div class="card">
+    <h1>Administration</h1>
+    <p class="muted" style="margin:0 0 20px">Time Collection · accès réservé</p>
+    <form id="fLogin">
+      <div class="f"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required></div>
+      <div class="f"><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit" style="width:100%">Se connecter</button>
+      <p id="lerr" class="muted" style="color:#ff8a7a;margin:12px 0 0" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<div id="vDenied" class="login hid">
+  <div class="card">
+    <h1>Accès refusé</h1>
+    <p class="muted">Ce compte n’est pas administrateur de Time Collection.</p>
+    <button class="btn o" id="bDeniedOut">Se déconnecter</button>
+  </div>
+</div>
+
+<div id="vApp" class="hid">
+  <header><div class="w"><b>Time <i>Collection</i> · Admin</b>
+    <div class="acts" style="margin:0"><a class="btn o s" href="index.html?preview=1" target="_blank" rel="noopener">Voir le site</a><button class="btn o s" id="bOut">Déconnexion</button></div></div></header>
+  <div class="w">
+    <div class="tabs" role="tablist">
+      <button class="on" data-t="tW">Montres</button>
+      <button data-t="tR">Avis</button>
+      <button data-t="tM">Maintenance</button>
+    </div>
+
+    <section id="tW">
+      <div class="card">
+        <h3 style="margin-bottom:14px">Ajouter une montre</h3>
+        <div class="g2">
+          <div class="f"><label for="nName">Nom</label><input id="nName" placeholder="Ex : Acier noir 42 mm"></div>
+          <div class="f"><label for="nCat">Catégorie</label><select id="nCat"><option value="acier">Acier</option><option value="silicone">Silicone</option></select></div>
+        </div>
+        <div class="g2">
+          <div class="f"><label for="nStock">Quantité en stock</label><input id="nStock" type="number" min="0" value="1" inputmode="numeric"></div>
+          <div class="f"><label for="nPhoto">Photo</label><input id="nPhoto" type="file" accept="image/*"></div>
+        </div>
+        <button class="btn" id="bAdd">Ajouter la montre</button>
+      </div>
+      <div id="wList"></div>
+    </section>
+
+    <section id="tR" class="hid">
+      <div class="card">
+        <h3 style="margin-bottom:14px">Ajouter un avis</h3>
+        <div class="g2">
+          <div class="f"><label for="rAuth">Pseudo affiché</label><input id="rAuth" placeholder="Ex : m**m"></div>
+          <div class="f"><label for="rDate">Date</label><input id="rDate" placeholder="Ex : 26 novembre 2026"></div>
+        </div>
+        <div class="f"><label for="rBody">Texte de l’avis</label><textarea id="rBody" placeholder="Recopie l’avis exactement comme le client l’a écrit"></textarea></div>
+        <div class="f" style="max-width:180px"><label for="rRate">Note</label><select id="rRate"><option>5</option><option>4</option><option>3</option></select></div>
+        <button class="btn" id="bRev">Ajouter l’avis</button>
+        <p class="muted" style="margin:12px 0 0">N’ajoute que de vrais avis de clients.</p>
+      </div>
+      <div id="rList"></div>
+    </section>
+
+    <section id="tM" class="hid">
+      <div class="card">
+        <h3 style="margin-bottom:14px">Page de maintenance</h3>
+        <label class="sw" id="mSw"><input type="checkbox" id="mOn"><span><b>Activer la maintenance</b><br><span class="muted">Les visiteurs voient la page de maintenance à la place du site.</span></span></label>
+        <div class="f"><label for="mTitle">Titre</label><input id="mTitle"></div>
+        <div class="f"><label for="mMsg">Message</label><textarea id="mMsg"></textarea></div>
+        <button class="btn" id="bMt">Enregistrer</button>
+        <p class="muted" style="margin:14px 0 0">Cette page admin reste toujours accessible. « Voir le site » ouvre le site normal même pendant la maintenance.</p>
+      </div>
+    </section>
+    <p class="muted" style="padding:10px 0 40px">Les photos sont réduites automatiquement. Les changements sont visibles tout de suite sur le site.</p>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var SB_URL="https://jbxqzhawqdcnlkvswkzj.supabase.co",SB_KEY="sb_publishable_dthG2PXNhrPoFdS_BFCFLw_SGnENFZ5";
+var $=function(i){return document.getElementById(i)};
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
+function qa(s){return esc(s).replace(/"/g,"&quot;")}
+var sb=null,W=[],R=[],tt;
+function toast(m,err){var t=$("toast");t.textContent=m;t.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(function(){t.className=""},err?5000:2400)}
+function show(id){["vLogin","vDenied","vApp"].forEach(function(v){$(v).classList.toggle("hid",v!==id)})}
+function pub(p){return sb.storage.from("photos").getPublicUrl(p).data.publicUrl}
+
+function shrink(file,max){return new Promise(function(res,rej){var img=new Image(),u=URL.createObjectURL(file);
+img.onload=function(){var k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+c.toBlob(function(b){URL.revokeObjectURL(u);b?res(b):rej(new Error("Image illisible"))},"image/jpeg",.84)};
+img.onerror=function(){URL.revokeObjectURL(u);rej(new Error("Image illisible"))};img.src=u})}
+function uid(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function upload(file){return shrink(file,1400).then(function(b){var path=uid()+".jpg";return sb.storage.from("photos").upload(path,b,{contentType:"image/jpeg"}).then(function(r){if(r.error)throw r.error;return path})})}
+function fail(e){toast((e&&e.message)||"Une erreur est survenue",true)}
+
+function boot(){
+  sb.rpc("is_admin").then(function(r){
+    if(r.error||r.data!==true){show("vDenied");return}
+    show("vApp");loadAll()
+  })
+}
+function loadAll(){
+  sb.from("watches").select("*").order("created_at",{ascending:false}).then(function(r){if(r.error)return fail(r.error);W=r.data;drawW()});
+  sb.from("reviews").select("*").order("position",{ascending:true}).then(function(r){if(r.error)return fail(r.error);R=r.data;drawR()});
+  sb.from("settings").select("value").eq("key","maintenance").then(function(r){var m=(r.data&&r.data[0]&&r.data[0].value)||{};$("mOn").checked=!!m.on;$("mTitle").value=m.title||"Site en maintenance";$("mMsg").value=m.message||"On améliore le site, retour très vite. Les enchères continuent en live sur TikTok.";swState()})
+}
+
+/* ---------- Montres ---------- */
+function drawW(){
+  $("wList").innerHTML=W.length?W.map(function(w){var out=w.stock<=0;
+  return '<div class="card" data-id="'+w.id+'"><div class="row"><div class="th">'+(w.photo_path?'<img alt="" src="'+qa(pub(w.photo_path))+'">':"Pas de photo")+'</div><div>'
+  +'<div class="f"><label>Nom<span class="badge '+(out?"out":"in")+'">'+(out?"Épuisée":w.stock+" en stock")+'</span></label><input class="iN" value="'+qa(w.name)+'"></div>'
+  +'<div class="g2"><div class="f"><label>Catégorie</label><select class="iC"><option value="acier"'+(w.category==="acier"?" selected":"")+'>Acier</option><option value="silicone"'+(w.category==="silicone"?" selected":"")+'>Silicone</option></select></div>'
+  +'<div class="f"><label>Stock</label><div class="qt"><button type="button" class="mn" aria-label="Moins">−</button><input class="iS" type="number" min="0" inputmode="numeric" value="'+w.stock+'"><button type="button" class="pl" aria-label="Plus">+</button></div></div></div>'
+  +'<div class="f"><label>Changer la photo</label><input class="iP" type="file" accept="image/*"></div>'
+  +'<div class="acts"><button class="btn s sv">Enregistrer</button><button class="btn d s dl">Supprimer</button></div></div></div></div>'}).join(""):'<p class="muted">Aucune montre pour l’instant. Ajoutes-en une ci-dessus.</p>'
+}
+$("wList").addEventListener("click",function(e){
+  var card=e.target.closest(".card");if(!card)return;var id=card.dataset.id,w=W.find(function(x){return x.id===id}),inp=card.querySelector(".iS");
+  if(e.target.classList.contains("mn")){inp.value=Math.max(0,(+inp.value||0)-1)}
+  else if(e.target.classList.contains("pl")){inp.value=(+inp.value||0)+1}
+  else if(e.target.classList.contains("sv")){saveW(card,w,e.target)}
+  else if(e.target.classList.contains("dl")){delW(w,e.target)}
+});
+function saveW(card,w,btn){
+  var name=card.querySelector(".iN").value.trim(),cat=card.querySelector(".iC").value,st=Math.max(0,parseInt(card.querySelector(".iS").value,10)||0),f=card.querySelector(".iP").files[0];
+  if(!name)return toast("Le nom est obligatoire",true);
+  btn.disabled=true;
+  (f?upload(f):Promise.resolve(w.photo_path)).then(function(path){
+    return sb.from("watches").update({name:name,category:cat,stock:st,photo_path:path}).eq("id",w.id).then(function(r){
+      if(r.error)throw r.error;
+      if(f&&w.photo_path)sb.storage.from("photos").remove([w.photo_path]);
+      toast("Montre enregistrée");loadAll()})
+  }).catch(fail).then(function(){btn.disabled=false})
+}
+function delW(w,btn){
+  if(!confirm("Supprimer « "+w.name+" » ? Cette action est définitive."))return;
+  btn.disabled=true;
+  sb.from("watches").delete().eq("id",w.id).then(function(r){
+    if(r.error)throw r.error;
+    if(w.photo_path)sb.storage.from("photos").remove([w.photo_path]);
+    toast("Montre supprimée");loadAll()}).catch(fail).then(function(){btn.disabled=false})
+}
+$("bAdd").addEventListener("click",function(){
+  var name=$("nName").value.trim(),f=$("nPhoto").files[0],b=this;
+  if(!name)return toast("Donne un nom à la montre",true);
+  b.disabled=true;
+  (f?upload(f):Promise.resolve(null)).then(function(path){
+    return sb.from("watches").insert({name:name,category:$("nCat").value,stock:Math.max(0,parseInt($("nStock").value,10)||0),photo_path:path}).then(function(r){
+      if(r.error)throw r.error;
+      $("nName").value="";$("nPhoto").value="";$("nStock").value="1";toast("Montre ajoutée");loadAll()})
+  }).catch(fail).then(function(){b.disabled=false})
+});
+
+/* ---------- Avis ---------- */
+function drawR(){
+  $("rList").innerHTML=R.length?R.map(function(r){return '<div class="card" data-id="'+r.id+'"><div class="muted" style="margin-bottom:6px">'+"★".repeat(r.rating)+" · "+esc(r.author)+(r.date_label?" · "+esc(r.date_label):"")+'</div><div style="margin-bottom:12px">“'+esc(r.body)+'”</div><button class="btn d s dr">Supprimer</button></div>'}).join(""):'<p class="muted">Aucun avis. Le site affichera les avis par défaut.</p>'
+}
+$("rList").addEventListener("click",function(e){
+  if(!e.target.classList.contains("dr"))return;var id=e.target.closest(".card").dataset.id;
+  if(!confirm("Supprimer cet avis ?"))return;
+  sb.from("reviews").delete().eq("id",id).then(function(r){if(r.error)throw r.error;toast("Avis supprimé");loadAll()}).catch(fail)
+});
+$("bRev").addEventListener("click",function(){
+  var a=$("rAuth").value.trim(),t=$("rBody").value.trim(),b=this;
+  if(!a||!t)return toast("Pseudo et texte obligatoires",true);
+  var pos=R.length?Math.min.apply(null,R.map(function(x){return x.position}))-1:1;
+  b.disabled=true;
+  sb.from("reviews").insert({author:a,body:t,date_label:$("rDate").value.trim()||null,rating:+$("rRate").value,position:pos}).then(function(r){
+    if(r.error)throw r.error;$("rAuth").value="";$("rBody").value="";$("rDate").value="";toast("Avis ajouté");loadAll()}).catch(fail).then(function(){b.disabled=false})
+});
+
+/* ---------- Maintenance ---------- */
+function swState(){$("mSw").classList.toggle("on",$("mOn").checked)}
+$("mOn").addEventListener("change",swState);
+$("bMt").addEventListener("click",function(){
+  var b=this;b.disabled=true;
+  sb.from("settings").upsert({key:"maintenance",value:{on:$("mOn").checked,title:$("mTitle").value.trim()||"Site en maintenance",message:$("mMsg").value.trim()},updated_at:new Date().toISOString()}).then(function(r){
+    if(r.error)throw r.error;toast($("mOn").checked?"Maintenance activée":"Maintenance désactivée")}).catch(fail).then(function(){b.disabled=false})
+});
+
+/* ---------- Onglets, connexion ---------- */
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+  ["tW","tR","tM"].forEach(function(s){$(s).classList.toggle("hid",s!==b.dataset.t)})})});
+$("fLogin").addEventListener("submit",function(e){
+  e.preventDefault();$("lerr").textContent="";
+  sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value}).then(function(r){
+    if(r.error){$("lerr").textContent="E-mail ou mot de passe incorrect.";return}
+    $("pw").value="";boot()})
+});
+function out(){sb.auth.signOut().then(function(){W=[];R=[];show("vLogin")})}
+$("bOut").addEventListener("click",out);$("bDeniedOut").addEventListener("click",out);
+
+if(window.supabase){
+  sb=supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.getSession().then(function(r){r.data&&r.data.session?boot():show("vLogin")})
+}else{show("vLogin");$("lerr").textContent="Impossible de charger le module de connexion. Vérifie ta connexion internet."}
+</script>
+</body>
+</html>
